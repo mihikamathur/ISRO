@@ -46,12 +46,15 @@ export default function RootLayout({
             <Link href="/" className="text-sm font-semibold text-zinc-200 hover:text-indigo-400 transition-colors">
               Live Map
             </Link>
-            <span className="text-sm font-semibold text-zinc-500 cursor-not-allowed">Dashboard</span>
-            <span className="text-sm font-semibold text-zinc-500 cursor-not-allowed">Hotspots</span>
-            <span className="text-sm font-semibold text-zinc-500 cursor-not-allowed">Analytics</span>
-            <span className="text-sm font-semibold text-zinc-500 cursor-not-allowed">District View</span>
-            <span className="text-sm font-semibold text-zinc-500 cursor-not-allowed">Forecast</span>
-            <span className="text-sm font-semibold text-zinc-500 cursor-not-allowed">Admin</span>
+            <Link href="/dashboard" className="text-sm font-semibold text-zinc-200 hover:text-indigo-400 transition-colors">
+              Dashboard
+            </Link>
+            <Link href="/hotspots" className="text-sm font-semibold text-zinc-200 hover:text-indigo-400 transition-colors">
+              Hotspots
+            </Link>
+            <Link href="/analytics" className="text-sm font-semibold text-zinc-200 hover:text-indigo-400 transition-colors">
+              Analytics
+            </Link>
           </nav>
         </header>
         

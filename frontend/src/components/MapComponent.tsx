@@ -28,23 +28,7 @@ interface Prediction {
   confidence: number;
 }
 
-function getAqiColor(aqi: number): string {
-  if (aqi <= 50) return "#00E400";
-  if (aqi <= 100) return "#91FF47";
-  if (aqi <= 200) return "#FFFF00";
-  if (aqi <= 300) return "#FF7E00";
-  if (aqi <= 400) return "#FF0000";
-  return "#7E0023";
-}
-
-function getAqiCategory(aqi: number): string {
-  if (aqi <= 50) return "Good";
-  if (aqi <= 100) return "Satisfactory";
-  if (aqi <= 200) return "Moderate";
-  if (aqi <= 300) return "Poor";
-  if (aqi <= 400) return "Very Poor";
-  return "Severe";
-}
+import { API_BASE, getAqiColor, getAqiCategory } from "../lib/api";
 
 export default function MapComponent() {
   const [predictions, setPredictions] = useState<Prediction[]>([]);
@@ -57,8 +41,8 @@ export default function MapComponent() {
       try {
         setLoading(true);
         const url = selectedDate
-          ? `http://localhost:8000/map?date=${selectedDate}`
-          : "http://localhost:8000/map";
+          ? `${API_BASE}/map?date=${selectedDate}`
+          : `${API_BASE}/map`;
         const res = await fetch(url);
         if (!res.ok) throw new Error("Failed to fetch map data");
         const data = await res.json();

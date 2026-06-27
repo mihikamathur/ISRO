@@ -17,6 +17,14 @@ if config.config_file_name is not None:
 import sys
 import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from dotenv import load_dotenv
+load_dotenv()
+
+# Override sqlalchemy.url with DATABASE_URL if present in the environment/dotenv
+db_url = os.getenv("DATABASE_URL")
+if db_url:
+    config.set_main_option("sqlalchemy.url", db_url)
+
 from backend.models import Base
 
 # add your model's MetaData object here

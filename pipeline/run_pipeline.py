@@ -13,9 +13,11 @@ from ml.data_acquisition.fetch_ground import fetch_real_ground_data
 from ml.data_acquisition.hcho_pipeline import fetch_real_grids
 from ml.data_acquisition.build_training_table import build_training_table
 from ml.inference.predict_grid import generate_grid_predictions
+from ml.inference.extract_hotspots import extract_hotspots
+from ml.inference.load_satellite_records import load_satellite_records
 
 from backend.database import SessionLocal
-from backend.models import Prediction
+from backend.models import Hotspot, Prediction, SatelliteData
 
 from prefect import flow, task
 
@@ -67,29 +69,75 @@ def step_save_to_db(grid_lats, grid_lons, predicted_aqi, prediction_date_str):
     try:
         pred_date = datetime.datetime.strptime(prediction_date_str, "%Y-%m-%d").date()
         db.query(Prediction).filter(Prediction.date == pred_date).delete()
-        
+
         n_lon = len(grid_lons)
         prediction_objs = []
         for r in range(len(grid_lats)):
             for c in range(n_lon):
-                lat = float(grid_lats[r])
-                lon = float(grid_lons[c])
-                aqi_val = float(predicted_aqi[r * n_lon + c])
-                
-                prediction_objs.append(Prediction(
-                    date=pred_date,
-                    lat=lat,
-                    lon=lon,
-                    predicted_aqi=aqi_val,
-                    confidence=0.85
-                ))
-        
+                prediction_objs.append(
+                    Prediction(
+                        date=pred_date,
+                        lat=float(grid_lats[r]),
+                        lon=float(grid_lons[c]),
+                        predicted_aqi=float(predicted_aqi[r * n_lon + c]),
+                        confidence=0.85,
+                    )
+                )
+
         db.add_all(prediction_objs)
         db.commit()
         logger.info(f"[SUCCESS] Wrote {len(prediction_objs)} predictions to database.")
     except Exception as db_err:
         db.rollback()
         logger.error(f"[ERROR] Database write failed: {db_err}")
+        raise db_err
+    finally:
+        db.close()
+
+
+@task(name="Save Hotspots to Database")
+def step_save_hotspots():
+    logger.info("Extracting and writing hotspots to database...")
+    records = extract_hotspots()
+    if not records:
+        logger.warning("No hotspot records extracted.")
+        return
+    db: Session = SessionLocal()
+    try:
+        dates = {r["date"] for r in records}
+        for d in dates:
+            db.query(Hotspot).filter(Hotspot.date == d).delete()
+        objs = [Hotspot(**r) for r in records]
+        db.add_all(objs)
+        db.commit()
+        logger.info(f"[SUCCESS] Wrote {len(objs)} hotspot records to database.")
+    except Exception as db_err:
+        db.rollback()
+        logger.error(f"[ERROR] Hotspot DB write failed: {db_err}")
+        raise db_err
+    finally:
+        db.close()
+
+
+@task(name="Save Satellite Data to Database")
+def step_save_satellite_data():
+    logger.info("Writing satellite_data records to database...")
+    records = load_satellite_records()
+    if not records:
+        logger.warning("No satellite_data records to write.")
+        return
+    db: Session = SessionLocal()
+    try:
+        dates = {r["date"] for r in records}
+        for d in dates:
+            db.query(SatelliteData).filter(SatelliteData.date == d).delete()
+        objs = [SatelliteData(**r) for r in records]
+        db.add_all(objs)
+        db.commit()
+        logger.info(f"[SUCCESS] Wrote {len(objs)} satellite_data records to database.")
+    except Exception as db_err:
+        db.rollback()
+        logger.error(f"[ERROR] Satellite data DB write failed: {db_err}")
         raise db_err
     finally:
         db.close()
@@ -118,6 +166,8 @@ def run_pipeline():
     
     # 7. Write to DB
     step_save_to_db(grid_lats, grid_lons, predicted_aqi, prediction_date_str)
+    step_save_hotspots()
+    step_save_satellite_data()
     
     logger.info("Prefect AQI-Prediction-Pipeline completed successfully!")
 
