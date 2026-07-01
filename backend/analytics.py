@@ -2,7 +2,7 @@ import json
 import os
 
 DEFAULT_METRICS = {
-    "region": "DELHI_NCR",
+    "region": os.getenv("DEFAULT_REGION", "DELHI_NCR"),
     "model_comparison": {
         "baseline": {"rmse": 28.42, "mae": 21.15, "r2": 0.72},
         "cnn_lstm": {"rmse": 24.87, "mae": 18.93, "r2": 0.78},

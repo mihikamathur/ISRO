@@ -23,7 +23,7 @@ load_dotenv()
 # Override sqlalchemy.url with DATABASE_URL if present in the environment/dotenv
 db_url = os.getenv("DATABASE_URL")
 if db_url:
-    config.set_main_option("sqlalchemy.url", db_url)
+    config.set_main_option("sqlalchemy.url", db_url.replace("%", "%%"))
 
 from backend.models import Base
 

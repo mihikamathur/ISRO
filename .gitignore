@@ -35,3 +35,8 @@ data/processed/*
 !data/processed/.gitkeep
 storage/*
 !storage/.gitkeep
+
+# Credentials/Secrets
+credentials/
+*.json
+
