@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 import sys
 
-def test_imports():
+def check_imports():
     print("Python version:", sys.version)
     print("----------------------------------------")
     
@@ -41,4 +41,4 @@ def test_imports():
         sys.exit(0)
 
 if __name__ == "__main__":
-    test_imports()
+    check_imports()

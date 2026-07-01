@@ -5,12 +5,11 @@ import { MapContainer, TileLayer, Rectangle, Tooltip } from "react-leaflet";
 import L from "leaflet";
 
 // Leaflet marker icons fix for Next.js
-useEffectEventFix();
+fixLeafletIcons();
 
-function useEffectEventFix() {
+function fixLeafletIcons() {
   if (typeof window !== "undefined") {
-    // @ts-ignore
-    delete L.Icon.Default.prototype._getIconUrl;
+    delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
     L.Icon.Default.mergeOptions({
       iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
       iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
@@ -51,8 +50,8 @@ export default function MapComponent() {
           setSelectedDate(data[0].date);
         }
         setError(null);
-      } catch (err: any) {
-        setError(err.message || "An error occurred");
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "An error occurred");
       } finally {
         setLoading(false);
       }
